@@ -72,7 +72,7 @@ UU远程 的 Mac 被控端没有 Windows 版那样的「超级屏」（虚拟屏
 
 ## 下载
 
-前往 **[Releases 页面](https://github.com/a6828464/UU-ScreenMate/releases/latest)**，下载 `UU-ScreenMate-<版本号>.zip`（发布页附件标签为「UU屏幕伴侣-<版本号>.zip」）。
+前往 **[Releases 页面](https://github.com/a6828464/UU-ScreenMate/releases/latest)**，下载 `UU-ScreenMate-<版本号>.zip`。
 
 ## 安装
 
