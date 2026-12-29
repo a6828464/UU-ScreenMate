@@ -4,10 +4,12 @@ import AppKit
 
 enum AboutPage {
     private static let controller = AboutWindowController(app: AboutApp(
-        name: "UU远程伴侣",
+        name: "UU屏幕伴侣",
         summary: "改善 Mac 版 UU远程 的使用体验，自动提供与您的设备同分辨率的虚拟屏幕，告别上下大黑边。",
-        repository: "https://github.com/aoyamashou/UUyc-companion",
+        repository: "https://github.com/a6828464/UU-ScreenMate",
         credits: [
+            OpenSourceCredit(name: "UUyc-companion（原始项目）", url: "https://github.com/aoyamashou/UUyc-companion",
+                             author: "AoyamaShou 等", license: "MIT", usage: "原始项目与虚拟屏实现"),
             OpenSourceCredit(name: "FreeDisplay", url: "https://github.com/huberdf/FreeDisplay",
                              author: "huberdf", license: "MIT", usage: "虚拟屏接口声明"),
             OpenSourceCredit(name: "PermissionFlow", url: "https://github.com/jaywcjlove/PermissionFlow",
@@ -15,7 +17,7 @@ enum AboutPage {
             OpenSourceCredit(name: "TourKit", url: "https://github.com/rampatra/TourKit",
                              author: "Ram Patra（rampatra）", license: "MIT", usage: "功能介绍页"),
         ],
-        disclaimer: "本应用与 UU远程 及其开发商没有任何直接、间接或连带关系，仅为作者自己使用方便而开发。如果将来 UU远程 官方在 Mac 版中内置了同样的功能，删掉本应用即可。"
+        disclaimer: "本应用是基于 AoyamaShou/UUyc-companion 的衍生版本，与 UU远程 及其开发商没有任何直接、间接或连带关系。如果将来 UU远程 官方在 Mac 版中内置了同样的功能，删掉本应用即可。"
     ))
 
     static func show() { controller.show() }

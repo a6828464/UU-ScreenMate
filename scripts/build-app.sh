@@ -1,5 +1,5 @@
 #!/bin/zsh
-# 构建「UUyc companion.app」（中文系统显示为「UU远程伴侣」，「UUDisplay Signing」证书签名）。
+# 构建「UU屏幕伴侣.app」（中文系统显示为「UU屏幕伴侣」，英文显示为「UU ScreenMate」，「UUDisplay Signing」证书签名）。
 # 用法：scripts/build-app.sh [--install]
 # 对外名称已改，内部标识保持不变：Bundle ID com.corndog.uudisplay（辅助功能授权按它识别）、
 # 可执行文件 UUDisplay / UUDisplayWatchdog、配置目录与日志文件名
@@ -8,8 +8,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-VERSION="1.1.3"
-APP_NAME="UUyc companion"
+VERSION="1.1.5"
+APP_NAME="UU屏幕伴侣"
 APP="build/$APP_NAME.app"
 LEGACY_APP="/Applications/UUDisplay.app"   # 改名前的安装位置
 SIGN_IDENTITY="${SIGN_IDENTITY:-UUDisplay Signing}"
@@ -44,8 +44,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleIdentifier</key><string>com.corndog.uudisplay</string>
   <key>CFBundleDevelopmentRegion</key><string>zh_CN</string>
   <key>CFBundleLocalizations</key><array><string>zh-Hans</string><string>en</string></array>
-  <key>CFBundleName</key><string>UUyc companion</string>
-  <key>CFBundleDisplayName</key><string>UUyc companion</string>
+  <key>CFBundleName</key><string>UU ScreenMate</string>
+  <key>CFBundleDisplayName</key><string>UU ScreenMate</string>
   <key>LSHasLocalizedDisplayName</key><true/>
   <key>CFBundleExecutable</key><string>UUDisplay</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
@@ -58,11 +58,12 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 </dict>
 </plist>
 PLIST
-# 看门狗 LaunchAgent 由 App 运行时写入 ~/Library/LaunchAgents 并用 launchctl 加载（见 WatchdogAgent）
-# 本地化名称：中文系统显示「UU远程伴侣」，其他语言显示「UUyc companion」
+# 看门狗与开机启动 LaunchAgent 由 App 运行时写入 ~/Library/LaunchAgents 并用 launchctl 加载（见 WatchdogAgent、LoginAgent）；
+# 不用 SMAppService：ad-hoc / 无 Team ID 签名会被系统登录项接口拒绝（Operation not permitted）
+# 本地化名称：中文系统显示「UU屏幕伴侣」，其他语言显示「UU ScreenMate」
 mkdir -p "$APP/Contents/Resources/zh-Hans.lproj" "$APP/Contents/Resources/en.lproj"
-printf '"CFBundleDisplayName" = "UU远程伴侣";\n"CFBundleName" = "UU远程伴侣";\n' > "$APP/Contents/Resources/zh-Hans.lproj/InfoPlist.strings"
-printf '"CFBundleDisplayName" = "UUyc companion";\n"CFBundleName" = "UUyc companion";\n' > "$APP/Contents/Resources/en.lproj/InfoPlist.strings"
+printf '"CFBundleDisplayName" = "UU屏幕伴侣";\n"CFBundleName" = "UU屏幕伴侣";\n' > "$APP/Contents/Resources/zh-Hans.lproj/InfoPlist.strings"
+printf '"CFBundleDisplayName" = "UU ScreenMate";\n"CFBundleName" = "UU ScreenMate";\n' > "$APP/Contents/Resources/en.lproj/InfoPlist.strings"
 
 # 先签内嵌的看门狗可执行文件，再签整个 App
 codesign --force --sign "$SIGN_IDENTITY" --identifier com.corndog.uudisplay.watchdog "$APP/Contents/MacOS/UUDisplayWatchdog"

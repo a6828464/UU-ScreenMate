@@ -1,4 +1,4 @@
-// UU远程伴侣：本机被 UU远程 控制时，按控制端设备自动建虚拟屏并设为主屏，断开后还原
+// UU屏幕伴侣：本机被 UU远程 控制时，按控制端设备自动建虚拟屏并设为主屏，断开后还原
 // 调试：UUDisplay --simulate "<设备名>" [秒数=10]  模拟一次连入/断开（不依赖 UU）
 //      UUDisplay --simulate "A>B" 8            先按 A 建屏，3 秒后识别为 B 重建
 //      UUDisplay --render-settings <目录>       渲染设置窗口各面板为 PNG
@@ -11,7 +11,6 @@
 import AppKit
 import Carbon.HIToolbox
 import PermissionFlow
-import ServiceManagement
 import SwiftUI
 
 if CommandLine.arguments.contains("--watchdog") { Watchdog.run() }
@@ -130,6 +129,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         registerWatchdog()
+        if !args.contains("--open-settings") { LoginAgent.reconcileOnLaunch() }
         coordinator.start()
         // 首次启动先看功能导览；缺权限再走授权引导，完成（或稍后再说）后进入设备配置
         let configure = { [weak self] in
@@ -245,7 +245,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             m().quickStartShown = false
             return shown ? nil : "没有弹出说明气泡"
         }))
-        steps.append(("「关于 UU远程伴侣」按钮", { m().showAbout() }, {
+        steps.append(("「关于 UU屏幕伴侣」按钮", { m().showAbout() }, {
             NSApp.windows.contains { $0.isVisible && $0 !== self.settings.currentWindow && $0.frame.width > 200 } ? nil : "没有出现关于面板" }))
         steps.append(("设备列表修改后自动保存", {
             guard let i = m().devices.rows.firstIndex(where: { $0.kind != .computer }) else { return }

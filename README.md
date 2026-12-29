@@ -1,14 +1,14 @@
 <div align="center">
 
-<img src="Assets/AppIcon/AppIcon-1024.png" width="128" alt="UU远程伴侣图标">
+<img src="Assets/AppIcon/AppIcon-1024.png" width="128" alt="UU屏幕伴侣图标">
 
-# UU远程伴侣（UUyc companion）
+# UU屏幕伴侣（UU ScreenMate）
 
 **改善 Mac 版 UU远程 的使用体验，远程开始时自动提供与您的设备同分辨率的虚拟屏幕，告别上下大黑边。**
 
 画面铺满、没有黑边、文字清晰；断开后一切恢复原样。可选自动关闭其他屏幕，告别远程时Dock栏和窗口跑不见。
 
-[![最新版本](https://img.shields.io/github/v/release/aoyamashou/UUyc-companion?label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC)](https://github.com/aoyamashou/UUyc-companion/releases/latest)
+[![最新版本](https://img.shields.io/github/v/release/a6828464/UU-ScreenMate?label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC)](https://github.com/a6828464/UU-ScreenMate/releases/latest)
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-blue)
 ![Apple Silicon](https://img.shields.io/badge/Apple%20Silicon-%E6%94%AF%E6%8C%81-success)
 [![许可证 MIT](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-MIT-green)](LICENSE)
@@ -18,6 +18,8 @@
 </div>
 
 ---
+
+> **衍生版说明**：本仓库是基于 [AoyamaShou / UUyc-companion](https://github.com/aoyamashou/UUyc-companion) `v1.1.3`（commit `f5e45dc`）的衍生版本，不是原作者官方仓库。原始项目 © 2026 AoyamaShou，采用 MIT 许可；本衍生版由 [a6828464](https://github.com/a6828464) 维护。修复了后台连接被误判为断开、虚拟屏自动退回原分辨率，以及开机启动设置失败，并将应用显示名改为「UU屏幕伴侣」。原作者、上游贡献者与逐项修改见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 为什么需要它
 
@@ -45,7 +47,7 @@ UU远程 的 Mac 被控端没有 Windows 版那样的「超级屏」（虚拟屏
 | ⌨️ 快捷键人肉兜底 | 有人在 Mac 前时按 **⌃ control + ⌥ option + ⌘ command + 9**，所有屏幕立刻恢复 |
 | 🛡️ 守护助手 | 可选。万一程序意外退出或卡住，守护助手会自动把屏幕点亮 |
 | 🚀 快速上手 | 设置窗口里一键查看 5 步上手说明 |
-| 🔒 不联网 | 不连接任何服务器，不收集任何数据，作者对你的隐私没有任何兴趣 |
+| 🔒 不联网 | 不连接任何服务器，不收集任何数据，本软件对你的隐私没有任何兴趣 |
 
 ## 截图
 
@@ -62,7 +64,7 @@ UU远程 的 Mac 被控端没有 Windows 版那样的「超级屏」（虚拟屏
 
 ## 系统要求
 
-- **macOS 14 Sonoma 或更新版本**（作者在 macOS 27 · Apple Silicon 上测试）
+- **macOS 14 Sonoma 或更新版本**（原始项目在 macOS 27 · Apple Silicon 上测试；本衍生版在 macOS 27.3.1 · Apple Silicon 上验证）
 - 被操控的 Mac 上已安装 **[UU远程](https://uuyc.163.com/)**
 - 平板或手机上装有 UU远程，并能正常连接这台 Mac
 
@@ -70,30 +72,30 @@ UU远程 的 Mac 被控端没有 Windows 版那样的「超级屏」（虚拟屏
 
 ## 下载
 
-前往 **[Releases 页面](https://github.com/aoyamashou/UUyc-companion/releases/latest)**，下载 `UUyc-companion-<版本号>.zip`。
+前往 **[Releases 页面](https://github.com/a6828464/UU-ScreenMate/releases/latest)**，下载 `UU屏幕伴侣-<版本号>.zip`。
 
 ## 安装
 
-1. 双击下载的 `.zip` 解压，得到 **UU远程伴侣**（`UUyc companion.app`）
+1. 双击下载的 `.zip` 解压，得到 **UU屏幕伴侣**（`UU屏幕伴侣.app`）
 2. 把它拖进「**应用程序**」文件夹
 3. 第一次打开时，macOS 可能会拦住它，请看下面的「解除隔离」
 
 ### 解除隔离（第一次打开被拦住时）
 
-本软件使用作者自己的证书签名，**没有经过苹果公证**（公证需要付费的苹果开发者账号，每年99美刀，作者贫困不想支付）。所以第一次打开时，macOS 可能提示「无法打开」「无法验证开发者」或「已损坏」。这不代表软件有问题，按下面任一方法放行即可：
+本仓库 Release 中的安装包使用 ad-hoc 签名（未使用 Apple Developer ID），**没有经过苹果公证**。所以第一次打开时，macOS 可能提示「无法打开」「无法验证开发者」或「已损坏」。这不代表软件有问题，按下面任一方法放行即可：
 
 **方法一：在系统设置里放行（推荐）**
 
 1. 先双击打开一次，看到提示后点「完成」或「好」
 2. 打开「**系统设置 › 隐私与安全性**」，往下滚动到「安全性」
-3. 找到关于「UUyc companion」的提示，点「**仍要打开**」，再输入密码确认
+3. 找到关于「UU ScreenMate」的提示，点「**仍要打开**」，再输入密码确认
 
 **方法二：用终端命令**
 
 打开「终端」，粘贴下面这行并回车：
 
 ```bash
-xattr -dr com.apple.quarantine "/Applications/UUyc companion.app"
+xattr -dr com.apple.quarantine "/Applications/UU屏幕伴侣.app"
 ```
 
 这行命令会去掉 macOS 给下载文件加的「隔离」标记，之后就能正常双击打开了。
@@ -105,7 +107,7 @@ xattr -dr com.apple.quarantine "/Applications/UUyc companion.app"
 ### 第一次打开
 
 1. **功能介绍**：5 页图文，介绍它能做什么
-2. **授权**：允许它读取 UU远程 里显示的设备名称。点「授权」后会打开系统设置，旁边出现一个小窗口，把里面的 UU远程伴侣 拖进列表就好
+2. **授权**：允许它读取 UU远程 里显示的设备名称。点「授权」后会打开系统设置，旁边出现一个小窗口，把里面的 UU屏幕伴侣 拖进列表就好
    - 这一项在 macOS 27 里叫「**设备控制和数据访问**」，更早的版本叫「**辅助功能**」
 3. **控制端设置**：软件会自动从 UU远程「全部设备」导入已登录的设备，并自动保存。平板和手机的**分辨率需要你自己填写**，见下一节
 
@@ -120,7 +122,7 @@ xattr -dr com.apple.quarantine "/Applications/UUyc companion.app"
 3. 启用「自动准备虚拟屏」功能，远程时会多一个名为「UUyc Companion」的虚拟屏幕，**选择它**就会实现无黑边的高清画面
 4. 若不想手工切，或多显示器下，遇上窗口跑不见、Dock 栏到处跑的情况，请打开「远程时关闭除虚拟屏之外的所有屏幕」功能
 
-> 只开「自动准备虚拟屏」时，UU远程 不会自动切到虚拟屏：需要在平板或手机的 UU远程 里打开「显示」面板，手动选择「UUyc companion · 设备名」。打开「远程时关闭除虚拟屏之外的所有屏幕」后只剩这一块屏幕，就不用手动选了。
+> 只开「自动准备虚拟屏」时，UU远程 不会自动切到虚拟屏：需要在平板或手机的 UU远程 里打开「显示」面板，手动选择「UU ScreenMate · 设备名」。打开「远程时关闭除虚拟屏之外的所有屏幕」后只剩这一块屏幕，就不用手动选了。
 
 ### 填写每台设备的分辨率（重要）
 
@@ -163,14 +165,14 @@ xattr -dr com.apple.quarantine "/Applications/UUyc companion.app"
 - **控制端设置**：从 UU远程 导入已登录的设备，为平板和手机指定虚拟屏分辨率
 - **设置被控端**：开机启动、自动准备虚拟屏、远程时关闭除虚拟屏之外的所有屏幕
 - **恢复兜底**：打开「远程时关闭除虚拟屏之外的所有屏幕」后才能点，可以在这里打开守护助手
-- 下方按钮：立即恢复所有屏幕、权限设置、功能介绍、快速上手、关于 UU远程伴侣、完全退出
+- 下方按钮：立即恢复所有屏幕、权限设置、功能介绍、快速上手、关于 UU屏幕伴侣、完全退出
 
 ### 万一屏幕没有亮回来
 
 开启「远程时关闭除虚拟屏之外的所有屏幕」后，万一远程结束屏幕还是黑的：
 
 1. 坐在 Mac 前按 **⌃ control + ⌥ option + ⌘ command + 9**，所有屏幕立刻亮起来
-2. 重新打开 UU远程伴侣，它会自动恢复
+2. 重新打开 UU屏幕伴侣，它会自动恢复
 3. 重启 Mac，一定能恢复
 
 建议在「恢复兜底」里打开**守护助手**：程序意外退出或卡住时，它会在几秒内自动把屏幕点亮。
@@ -179,7 +181,7 @@ xattr -dr com.apple.quarantine "/Applications/UUyc companion.app"
 
 - **使用了 macOS 未公开的接口**：创建虚拟屏、关闭其他屏幕都依赖 macOS 没有公开的系统接口。macOS 大版本升级后可能失效，建议升级系统后先简单测试一次
 - **关闭其他屏幕是可选功能，请先了解恢复方法**：开发过程中，在极端情况下（短时间内反复增减屏幕）曾遇到 macOS 显示服务重启，表现为被注销到登录界面。现在的版本已经加了多重保护并通过压力测试，但无法完全排除这种可能。**远程前请保存好重要工作**
-- **不是网易官方软件**：本软件与 UU远程 及其开发商没有任何直接、间接或连带关系，仅为作者自己使用方便而开发。如果将来 UU远程 官方在 Mac 版中内置了同样的功能，删掉本软件即可。它通过读取 UU远程 窗口上的文字来识别设备，如果 UU远程 改版，可能会读不到设备名
+- **不是网易官方软件**：本软件是基于 UUyc-companion 的社区衍生版，与 UU远程 及其开发商没有任何直接、间接或连带关系。如果将来 UU远程 官方在 Mac 版中内置了同样的功能，删掉本软件即可。它通过 UU远程 窗口文字、被控设备列表及 UURemoteServer 受控会话日志的活动时间来判断连接状态；如果 UU远程 改版，可能读不到设备名或连接状态
 - **隐私**：不联网、不收集任何数据。授权后只用来读取 UU远程 窗口里显示的设备名称
 - **守护助手**：打开后会在「系统设置 › 通用 › 登录项与扩展」里出现，macOS 会提示「UUDisplayWatchdog 已添加后台项目」，这是正常的
 
@@ -195,13 +197,13 @@ xattr -dr com.apple.quarantine "/Applications/UUyc companion.app"
 <summary><b>连上后画面还是有黑边？</b></summary>
 
 1. 在「控制端设置」里，确认这台设备填的分辨率和它的实际分辨率一致（横屏，大的数字在前）
-2. 在平板或手机的 UU远程 里打开「显示」面板，确认选中的显示屏是「UUyc companion · 设备名」
+2. 在平板或手机的 UU远程 里打开「显示」面板，确认选中的显示屏是「UU ScreenMate · 设备名」
 </details>
 
 <details>
 <summary><b>升级后又提示需要授权？</b></summary>
 
-通常不需要重新授权。如果「权限设置」里显示未授权，而系统设置的列表里已经有 UU远程伴侣 或 UUDisplay（旧名字）：先选中它，点「−」删掉，再重新授权一次。
+通常不需要重新授权。如果「权限设置」里显示未授权，而系统设置的列表里已经有 UU屏幕伴侣 或 UUDisplay（旧名字）：先选中它，点「−」删掉，再重新授权一次。
 </details>
 
 <details>
@@ -220,45 +222,46 @@ xattr -dr com.apple.quarantine "/Applications/UUyc companion.app"
 
 1. 如果打开过守护助手，先在「设置 › 恢复兜底」里**关掉守护助手**（这会把它彻底移除）
 2. 在设置窗口或菜单栏菜单里点「**完全退出**」
-3. 把「应用程序」文件夹里的 **UU远程伴侣** 移到废纸篓
+3. 把「应用程序」文件夹里的 **UU屏幕伴侣** 移到废纸篓
 4. 可选：删除设置和日志
 
    ```bash
    rm -rf ~/Library/Application\ Support/UUDisplay ~/Library/Logs/UUDisplay.log
    ```
 
-5. 可选：在「系统设置 › 隐私与安全性 › 设备控制和数据访问（辅助功能）」里删掉 UU远程伴侣
+5. 可选：在「系统设置 › 隐私与安全性 › 设备控制和数据访问（辅助功能）」里删掉 UU屏幕伴侣
 
 ## 从源码构建
 
 需要 macOS 14 以上和 Xcode 命令行工具（Swift 6）：
 
 ```bash
-git clone https://github.com/aoyamashou/UUyc-companion.git
+git clone https://github.com/a6828464/UU-ScreenMate.git
 ```
 
 ```bash
-cd UUyc-companion && SIGN_IDENTITY=- scripts/build-app.sh
+cd UU-ScreenMate && SIGN_IDENTITY=- scripts/build-app.sh
 ```
 
-生成的 App 在 `build/UUyc companion.app`。加上 `--install` 参数会安装到「应用程序」文件夹并打开。
+生成的 App 在 `build/UU屏幕伴侣.app`。加上 `--install` 参数会安装到「应用程序」文件夹并打开。
 
 - `SIGN_IDENTITY=-` 表示用 ad-hoc 签名。缺点是每次重新构建后，系统授权都会失效，需要重新授权。如果你有自己的代码签名证书，把 `-` 换成证书名称，升级后授权就能保留
 - 只装了命令行工具（没有完整 Xcode）也能构建：内置的 PermissionFlow 和 TourKit 已经把需要 Xcode 宏插件的写法改掉了，详见各自目录下的 `VENDORED.md`
-- 「关于」窗口依赖作者的私有模块 AboutKit，目前只有作者本人能从源码完整构建；直接下载 Releases 里的安装包即可正常使用
+- 上游 `AboutKit` 仓库已无法访问，本仓库在 `Vendor/AboutKit` 提供本地兼容实现，源码可直接完整构建；「关于」窗口保留基本展示、仓库链接、开源致谢与 Debug 接口
 
 <details>
 <summary><b>工作原理</b></summary>
 
-- **检测连接**：UU远程 被操控时，会在每块屏幕上铺一层透明窗口，本软件据此判断有没有设备连上
+- **检测连接**：综合判断 UU远程 的覆盖窗口、被控设备列表，以及 UURemoteServer 受控会话日志是否在最近 12 秒内持续刷新，避免远程仍在线但窗口暂时隐藏时被误判断开
 - **识别设备**：通过 macOS 辅助功能接口读取 UU远程 窗口里「本机被控中」显示的设备名称
 - **虚拟屏幕**：用 CoreGraphics 未公开的 `CGVirtualDisplay` 创建一块指定分辨率的高清屏幕，并设为主屏幕
 - **关闭其他屏幕**：用未公开的 `CGSConfigureDisplayEnabled` 暂时停用其他显示器；停用前会把要恢复的屏幕记下来
-- **守护助手**：一个独立的 LaunchAgent 进程，每 5 秒检查一次，发现主程序退出、卡住或 UU远程 已断开时，按记录恢复屏幕
+- **守护助手**：一个独立的 LaunchAgent 进程，每 5 秒检查一次，使用同一套覆盖窗口/设备列表/日志心跳判断连接，发现主程序退出、卡住或 UU远程 已真实断开时，按记录恢复屏幕
 </details>
 
 ## 致谢
 
+- [UUyc-companion](https://github.com/aoyamashou/UUyc-companion)（MIT）：原始项目，原作者 AoyamaShou；感谢上游贡献者 aka. Corndog・リョウ、JetsonChan
 - [FreeDisplay](https://github.com/huberdf/FreeDisplay)（MIT）：`CGVirtualDisplay` 接口声明
 - [PermissionFlow](https://github.com/jaywcjlove/PermissionFlow)（MIT）：授权引导与拖拽授权面板
 - [TourKit](https://github.com/rampatra/TourKit)（MIT）：功能介绍页
@@ -266,4 +269,4 @@ cd UUyc-companion && SIGN_IDENTITY=- scripts/build-app.sh
 
 ## 许可证
 
-[MIT](LICENSE) © 2026 AoyamaShou
+[MIT](LICENSE) © 2026 AoyamaShou（原始项目）；衍生修改 © 2026 a6828464。完整修改记录见 [CHANGELOG.md](CHANGELOG.md)。

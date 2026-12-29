@@ -3,7 +3,6 @@
 // 中：立即恢复所有屏幕 / 权限设置 / 功能导览
 // 下：关于本应用 / 完全退出（右对齐）
 import AppKit
-import ServiceManagement
 import SwiftUI
 import SystemSettingsKit
 
@@ -17,7 +16,7 @@ final class SettingsModel: ObservableObject {
     @Published var expanded: SettingsPane?
     @Published var autoVirtual: Bool
     @Published var disablePhysical: Bool
-    @Published var launchAtLogin = SMAppService.mainApp.status == .enabled
+    @Published var launchAtLogin = LoginAgent.isEnabled
     @Published var loginError: String?
     @Published var watchdogEnabled: Bool
     @Published var watchdogRunning = Watchdog.isRunning
@@ -55,7 +54,7 @@ final class SettingsModel: ObservableObject {
         if running != watchdogRunning { watchdogRunning = running }
         let off = PhysicalDisplays.pending != nil
         if off != physicalOff { physicalOff = off }
-        let login = SMAppService.mainApp.status == .enabled
+        let login = LoginAgent.isEnabled
         if login != launchAtLogin { launchAtLogin = login }
     }
 
@@ -76,13 +75,15 @@ final class SettingsModel: ObservableObject {
 
     func toggleLaunchAtLogin(_ on: Bool) {
         loginError = nil
-        do {
-            if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
-        } catch {
-            loginError = "开机启动没有设置成功：\(error.localizedDescription)。请先把本应用放进「应用程序」文件夹，再试一次。"
-            Log.info("⚠️ 开机启动设置失败：\(error.localizedDescription)")
+        if on {
+            if let error = LoginAgent.enable() {
+                loginError = "开机启动没有设置成功：\(error)"
+                Log.info("⚠️ 开机启动设置失败：\(error)")
+            }
+        } else {
+            LoginAgent.disable()
         }
-        launchAtLogin = SMAppService.mainApp.status == .enabled
+        launchAtLogin = LoginAgent.isEnabled
     }
 
     func toggleAutoVirtual(_ on: Bool) {
@@ -481,9 +482,9 @@ struct SettingsView: View {
             // 下：关于 / 完全退出
             HStack(spacing: 10) {
                 Spacer()
-                Button("关于 UU远程伴侣") { model.showAbout() }
+                Button("关于 UU屏幕伴侣") { model.showAbout() }
                 Button("完全退出", role: .destructive) { model.quitCompletely() }
-                    .help("关闭 UU远程伴侣，守护助手也会一起停下（下次打开时恢复）")
+                    .help("关闭 UU屏幕伴侣，守护助手也会一起停下（下次打开时恢复）")
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 14)

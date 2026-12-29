@@ -27,6 +27,16 @@ import Foundation
    precondition(idle.update(overlay: false, controllers: [], now: t.addingTimeInterval(Double(i))) == nil)
   }
   precondition(idle.update(overlay: true, controllers: [], now: t.addingTimeInterval(1000)) == .connected)
-  print("PASS: Android without overlay, unchanged session, debounce, delayed name, device switch, disconnect")
+  // 只有 UURemoteServer 日志心跳（覆盖窗口和 AX 表格都缺失）也能连接、保持并识别控制端；
+  // 心跳停止后仍按 1.5 秒防抖断开。
+  var heartbeat = UUConnectionState()
+  let h = t.addingTimeInterval(10)
+  precondition(heartbeat.update(overlay: false, controllers: nil, activity: true, now: h) == .connected)
+  precondition(heartbeat.update(overlay: false, controllers: nil, activity: true, now: h.addingTimeInterval(1)) == nil)
+  precondition(heartbeat.update(overlay: false, controllers: ["SHUNAN-YOGA"], activity: true, now: h.addingTimeInterval(1.2)) == .controllerChanged)
+  precondition(heartbeat.update(overlay: false, controllers: nil, activity: true, now: h.addingTimeInterval(2)) == nil)
+  precondition(heartbeat.update(overlay: false, controllers: nil, activity: false, now: h.addingTimeInterval(2.6)) == nil)
+  precondition(heartbeat.update(overlay: false, controllers: nil, activity: false, now: h.addingTimeInterval(3.6)) == .disconnected)
+  print("PASS: Android without overlay, unchanged session, debounce, delayed name, device switch, disconnect, heartbeat")
  }
 }

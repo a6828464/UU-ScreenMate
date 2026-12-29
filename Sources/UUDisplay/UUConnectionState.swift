@@ -1,6 +1,6 @@
 import Foundation
 
-/// 合并覆盖窗口与 UU 被控设备表格，保留切屏期间的断开防抖。
+/// 合并覆盖窗口、UU 被控设备表格与 UURemoteServer 日志心跳，保留切屏期间的断开防抖。
 struct UUConnectionState {
     enum Event: Equatable { case connected, controllerChanged, disconnected }
     private(set) var connected = false
@@ -8,9 +8,9 @@ struct UUConnectionState {
     private var controller: String?
     private let debounce: TimeInterval = 1.5
 
-    mutating func update(overlay: Bool, controllers: [String]?, now: Date) -> Event? {
+    mutating func update(overlay: Bool, controllers: [String]?, activity: Bool = false, now: Date) -> Event? {
         let name = controllers?.first
-        if overlay || name != nil {
+        if overlay || activity || name != nil {
             lastSeen = now
             if !connected {
                 connected = true
