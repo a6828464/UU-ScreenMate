@@ -10,7 +10,7 @@
 - **衍生版维护**：[a6828464 / UU-ScreenMate](https://github.com/a6828464/UU-ScreenMate)，衍生修改 © 2026 a6828464
 - **改名说明**：对外显示名改为「UU屏幕伴侣 / UU ScreenMate」，避免与已安装的旧版「UUyc companion / UU远程伴侣」混淆；本项目不是原作者官方发布。
 
-## 相对上游 v1.1.3 的改动（当前 v1.1.5 全部包含）
+## 相对上游 v1.1.3 的改动（当前 v1.1.6 全部包含）
 
 ### 1. 修复虚拟屏过一会儿自动消失、分辨率退回
 
@@ -56,16 +56,34 @@
 - `scripts/build-app.sh` 版本号更新为 `1.1.5`，并在注释中说明 ad-hoc / 无 Team ID 场景改用 LaunchAgent。
 - 本机构建命令：`SIGN_IDENTITY=- scripts/build-app.sh`；产出 `build/UU屏幕伴侣.app`，ad-hoc 签名，`codesign --verify --deep --strict` 通过。
 
+### 5. 自动关闭 UU 被控主窗口，不再需要手动关页面
+
+**现象**：每次远程连入，屏幕上都会弹出 UU远程 的「本机被控中」主窗口，远程结束后仍留在桌面，需要手动点关闭。
+
+**定位依据**：
+
+- 旧版 `Coordinator.readControllerName()` 在辅助功能读不到 UU 主窗口时，会直接调用 `UUReader.showMainWindow()` 点开 UU 主窗口来读取控制端名称；伴侣日志出现「UU 主窗口未打开，尝试打开以读取控制端名称」后，窗口监控立即发现 UU 主窗口出现在屏幕上。
+- 旧版打开后不会自动关闭；即使读到了名称或连接结束，窗口仍留在桌面。
+
+**改动**：
+
+- 新增 `Sources/UUDisplay/UUWindowClosePolicy.swift`：记录连入时主窗口是否已经可见，只允许关闭「连入前没开、连入后才出现」的 UU 主窗口；用户自己原本开着的窗口不自动关闭。
+- `Sources/UUDisplay/UUReader.swift`：新增 `isMainWindowVisible()`（按 UU 进程的屏幕窗口判断）与 `closeMainWindow()`（通过辅助功能点标准窗口的关闭按钮，不结束 UU 进程）；优先关闭带「被控/远程控制」或设备列表标记的窗口。
+- `Sources/UUDisplay/Coordinator.swift`：连入后先等 1 秒尝试直接读到控制端名称；仍没有窗口时才短暂打开 UU 主窗口，并快速轮询读取；拿到名称立即关闭，2 秒仍未读到也会关闭；断开、读取超时或暂停伴侣时同样兜底关闭。
+- 新增 `tests/window-policy-main.swift` 并接入 `scripts/test-connection.sh`；本机实测 `UUReader.showMainWindow()` → `isMainWindowVisible()` → `closeMainWindow()` → 窗口隐藏，并实测关闭旧版伴侣拉起的「本机被控中」窗口成功。
+
 ## 版本记录
 
+- **v1.1.6**（2026-12-30）：连入时不再让 UU 被控主窗口长期停留；必要时短暂打开读取设备名，读到后立即自动关闭，断开/超时兜底关闭。
 - **v1.1.5**（2026-12-30）：增加 `LoginAgent`，修复无 Team ID / ad-hoc 签名下开机启动失败；更新方案。
 - **v1.1.4**（2026-12-30）：首个衍生版本；增加 `UUActivity` 日志心跳修复虚拟屏闪退；改名「UU屏幕伴侣」；加入本地 AboutKit 兼容实现，恢复完整源码构建。
 
 ## 验证记录
 
 - 环境：macOS 27.3.1（Build 26C91），Mac18,5 / Apple M6，Swift 6.4.4。
-- `scripts/test-connection.sh`：连接状态、监控循环、日志心跳、LaunchAgent 四组测试通过，退出码 0。
-- 构建：`SIGN_IDENTITY=- scripts/build-app.sh` 成功产出 v1.1.5 App；`codesign --verify --deep --strict` 通过；应用包 zip 通过 `unzip -t`。
+- `scripts/test-connection.sh`：连接状态、窗口自动关闭策略、监控循环、日志心跳、LaunchAgent 五组测试通过，退出码 0。
+- 实机：`UUReader.showMainWindow()` 后确认窗口可见，`UUReader.closeMainWindow()` 后确认窗口隐藏；并对旧版伴侣拉起的「本机被控中」窗口实测关闭成功。
+- 构建：`SIGN_IDENTITY=- scripts/build-app.sh` 成功产出 v1.1.6 App；`codesign --verify --deep --strict` 通过；应用包 zip 通过 `unzip -t`。
 - 实际使用：用户安装 v1.1.4 后确认虚拟屏可正常保持；v1.1.5 已修复开机启动设置并获用户确认。
 
 ## 已知限制

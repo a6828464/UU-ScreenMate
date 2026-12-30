@@ -14,6 +14,8 @@ final class Coordinator {
     private var namePoll: Timer?
     private var connectedAt = Date.distantPast
     private var openedUUWindow = false
+    private var openedUUWindowAt: Date?
+    private var windowPolicy = UUWindowClosePolicy()
 
     /// 调试：模拟连入的控制端名称（不读 UU）
     var simulatedName: String?
@@ -47,9 +49,11 @@ final class Coordinator {
     // MARK: - 事件
 
     func handleConnect() {
+        windowPolicy.beginSession(visibleAtConnect: UUReader.isMainWindowVisible())
         connectedAt = Date()
         controllerName = nil
         openedUUWindow = false
+        openedUUWindowAt = nil
         onChange?()
         guard !store.config.paused else { return }
         if pollName() { return }
@@ -63,8 +67,10 @@ final class Coordinator {
     func handleDisconnect() {
         namePoll?.invalidate()
         namePoll = nil
+        closeUUWindowIfNeeded(reason: "远程结束")
         display.remove()
         controllerName = nil
+        windowPolicy.endSession()
         onChange?()
     }
 
@@ -77,23 +83,43 @@ final class Coordinator {
             resolve(name)
             return true
         }
-        if elapsed >= 30 {
-            Log.info("30 秒内未读到控制端名称，停止等待")
+        if let openedAt = openedUUWindowAt, Date().timeIntervalSince(openedAt) >= 2 {
+            Log.info("2 秒内未读到控制端名称，自动关闭 UU 主窗口")
+            closeUUWindowIfNeeded(reason: "未读到控制端名称")
+            openedUUWindowAt = nil
             return true
         }
+        if elapsed >= 30 {
+            Log.info("30 秒内未读到控制端名称，停止等待")
+            closeUUWindowIfNeeded(reason: "读取超时")
+            return true
+        }
+        // 不在连入瞬间抢开窗口：先等 1 秒看 UU 自己是否已有窗口/表格；仍没有才短暂打开一次。
+        if elapsed >= 1, !openedUUWindow, UUReader.isTrusted, !UUReader.hasMainWindow, !UUReader.isMainWindowVisible() {
+            openedUUWindow = true
+            openedUUWindowAt = Date()
+            Log.info("UU 主窗口未打开，短暂打开以读取控制端名称")
+            if UUReader.showMainWindow() {
+                for delay in [0.15, 0.35, 0.6, 1.0, 1.5] {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in self?.quickPollName() }
+                }
+            }
+        }
         return false
+    }
+
+    private func quickPollName() {
+        guard connected, !store.config.paused, controllerName == nil else { return }
+        if pollName() {
+            namePoll?.invalidate()
+            namePoll = nil
+        }
     }
 
     private func readControllerName() -> String? {
         guard UUReader.isTrusted else { return nil }
         switch UUReader.readControllers() {
         case .none:
-            // 主窗口没开：打开一次 UU 主界面再读
-            if !openedUUWindow {
-                openedUUWindow = true
-                Log.info("UU 主窗口未打开，尝试打开以读取控制端名称")
-                UUReader.showMainWindow()
-            }
             return nil
         case .some(let names):
             return names.first
@@ -103,6 +129,8 @@ final class Coordinator {
     private func resolve(_ name: String) {
         controllerName = name
         Log.info("控制端：\(name)")
+        closeUUWindowIfNeeded(reason: "已读到控制端名称")
+        openedUUWindowAt = nil
         let cfg: DeviceConfig?
         if let known = store.device(named: name) {
             cfg = known
@@ -114,6 +142,16 @@ final class Coordinator {
             Log.info("「\(name)」不在设备列表里，不调整")
         }
         apply(cfg)
+    }
+
+    private func closeUUWindowIfNeeded(reason: String) {
+        let visible = UUReader.isMainWindowVisible()
+        guard UUReader.isTrusted, windowPolicy.shouldClose(visibleNow: visible) else { return }
+        if UUReader.closeMainWindow() {
+            Log.info("已自动关闭 UU 主窗口（\(reason)）")
+        } else {
+            Log.info("自动关闭 UU 主窗口失败（\(reason)）")
+        }
     }
 
     private func apply(_ cfg: DeviceConfig?) {
@@ -133,7 +171,10 @@ final class Coordinator {
         store.config.paused = paused
         if paused {
             namePoll?.invalidate()
+            namePoll = nil
+            closeUUWindowIfNeeded(reason: "暂停伴侣")
             display.remove()
+            windowPolicy.endSession()
         } else if connected {
             handleConnect()
         }

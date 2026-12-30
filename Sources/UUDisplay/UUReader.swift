@@ -33,6 +33,7 @@ enum UUReader {
 
     private static func role(_ el: AXUIElement) -> String? { attr(el, kAXRoleAttribute) as? String }
     private static func value(_ el: AXUIElement) -> String? { attr(el, kAXValueAttribute) as? String }
+    private static func subrole(_ el: AXUIElement) -> String? { attr(el, kAXSubroleAttribute) as? String }
 
     /// 先序遍历；UU 的 AX 树存在环，必须限制深度
     private static func flatten(_ el: AXUIElement, depth: Int = 0, into out: inout [AXUIElement]) {
@@ -49,6 +50,20 @@ enum UUReader {
     }
 
     static var hasMainWindow: Bool { !windows().isEmpty }
+
+    /// UU 主窗口是否真的显示在屏幕上（隐藏/最小化的预创建窗口不算）。
+    static func isMainWindowVisible() -> Bool {
+        guard let app else { return false }
+        let pid = app.processIdentifier
+        let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
+        return list.contains { info in
+            guard let owner = info[kCGWindowOwnerPID as String] as? NSNumber, owner.int32Value == pid,
+                  let layer = info[kCGWindowLayer as String] as? NSNumber, layer.intValue == 0,
+                  let bounds = info[kCGWindowBounds as String] as? [String: Any],
+                  let width = bounds["Width"] as? NSNumber, let height = bounds["Height"] as? NSNumber else { return false }
+            return width.doubleValue >= 300 && height.doubleValue >= 200
+        }
+    }
 
     /// 点 UU 菜单栏图标里的「显示主界面」
     @discardableResult
@@ -127,5 +142,34 @@ enum UUReader {
             }
         }
         return names
+    }
+
+    private static func isMainWindow(_ el: AXUIElement) -> Bool {
+        role(el) == kAXWindowRole && subrole(el) == kAXStandardWindowSubrole && attr(el, kAXCloseButtonAttribute) != nil
+    }
+
+    private static func windowTexts(_ window: AXUIElement) -> [String] {
+        var all: [AXUIElement] = []
+        flatten(window, into: &all)
+        return all.filter { role($0) == kAXStaticTextRole }.compactMap { value($0) }
+    }
+
+    /// 关闭 UU 主窗口（等同点击窗口关闭按钮，不退出 UU 进程）。
+    /// 优先关闭含「被控/远程控制」或设备列表的窗口；只有唯一标准窗口时才直接关它。
+    @discardableResult
+    static func closeMainWindow() -> Bool {
+        guard let ax = appElement() else { return false }
+        let wins = ((attr(ax, kAXWindowsAttribute) as? [AXUIElement]) ?? []).filter(isMainWindow)
+        guard !wins.isEmpty else { return false }
+        func score(_ window: AXUIElement) -> Int {
+            let texts = windowTexts(window)
+            if texts.contains(where: { $0.contains("被控") || $0.contains("远程控制") || $0.contains("控制此电脑") }) { return 2 }
+            if texts.contains(where: { $0.contains("全部设备") || $0 == "我的设备" }) { return 1 }
+            return 0
+        }
+        let ranked = wins.sorted { score($0) > score($1) }
+        guard let target = ranked.first(where: { score($0) > 0 }) ?? (wins.count == 1 ? wins[0] : nil),
+              let close = attr(target, kAXCloseButtonAttribute), CFGetTypeID(close) == AXUIElementGetTypeID() else { return false }
+        return AXUIElementPerformAction(close as! AXUIElement, kAXPressAction as CFString) == .success
     }
 }
